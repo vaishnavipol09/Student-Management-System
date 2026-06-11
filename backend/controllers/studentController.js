@@ -94,27 +94,63 @@ exports.getStudentById = async (req, res) => {
 
 exports.updateStudent = async (req, res) => {
   try {
-    const id = req.params.id;
+    const { id } = req.params;
 
-    const { first_name, last_name, email, phone } =
-      req.body;
+    const {
+      first_name,
+      last_name,
+      email,
+      phone,
+      subject,
+      marks,
+    } = req.body;
 
-    const result = await pool.query(
+    const studentResult = await pool.query(
       `
       UPDATE students
-      SET first_name=$1,
+      SET
+      first_name=$1,
       last_name=$2,
       email=$3,
       phone=$4
       WHERE id=$5
       RETURNING *
       `,
-      [first_name, last_name, email, phone, id]
+      [
+        first_name,
+        last_name,
+        email,
+        phone,
+        id,
+      ]
     );
 
-    res.json(result.rows[0]);
+    await pool.query(
+      `
+      UPDATE marks
+      SET
+      subject=$1,
+      marks=$2
+      WHERE student_id=$3
+      `,
+      [
+        subject,
+        marks,
+        id,
+      ]
+    );
+
+    res.status(200).json({
+      success: true,
+      message:
+        "Student Updated Successfully",
+      student:
+        studentResult.rows[0],
+    });
   } catch (error) {
-    res.status(500).json(error.message);
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 

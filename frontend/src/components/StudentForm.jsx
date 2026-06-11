@@ -17,12 +17,18 @@ export default function StudentForm({
   useEffect(() => {
     if (editingStudent) {
       setForm({
-        first_name: editingStudent.first_name || "",
-        last_name: editingStudent.last_name || "",
-        email: editingStudent.email || "",
-        phone: editingStudent.phone || "",
-        subject: "",
-        marks: "",
+        first_name:
+          editingStudent.first_name || "",
+        last_name:
+          editingStudent.last_name || "",
+        email:
+          editingStudent.email || "",
+        phone:
+          editingStudent.phone || "",
+        subject:
+          editingStudent.marks?.[0]?.subject || "",
+        marks:
+          editingStudent.marks?.[0]?.marks || "",
       });
     }
   }, [editingStudent]);
@@ -50,27 +56,17 @@ export default function StudentForm({
     }
 
     if (!form.email.includes("@")) {
-      return alert("Please enter a valid email");
+      return alert(
+        "Please enter valid email"
+      );
     }
 
     if (form.phone.length !== 10) {
-      return alert("Phone number must be 10 digits");
+      return alert(
+        "Phone number must be 10 digits"
+      );
     }
 
-    // UPDATE STUDENT
-    if (editingStudent) {
-      await updateStudent({
-        first_name: form.first_name,
-        last_name: form.last_name,
-        email: form.email,
-        phone: form.phone,
-      });
-
-      resetForm();
-      return;
-    }
-
-    // ADD STUDENT VALIDATION
     if (!form.subject.trim()) {
       return alert("Subject is required");
     }
@@ -80,50 +76,87 @@ export default function StudentForm({
       Number(form.marks) < 0 ||
       Number(form.marks) > 100
     ) {
-      return alert("Marks must be between 0 and 100");
+      return alert(
+        "Marks must be between 0 and 100"
+      );
     }
 
-    const payload = {
-      first_name: form.first_name,
-      last_name: form.last_name,
-      email: form.email,
-      phone: form.phone,
-      marks: [
-        {
+    try {
+      // UPDATE STUDENT
+      if (editingStudent) {
+        await updateStudent({
+          first_name: form.first_name,
+          last_name: form.last_name,
+          email: form.email,
+          phone: form.phone,
           subject: form.subject,
           marks: Number(form.marks),
-        },
-      ],
-    };
+        });
 
-    try {
-      const response = await fetch("http://localhost:5000/api/students", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
+        alert(
+          "Student Updated Successfully"
+        );
 
-      const data = await response.json();
+        resetForm();
+        return;
+      }
+
+      // ADD STUDENT
+      const payload = {
+        first_name: form.first_name,
+        last_name: form.last_name,
+        email: form.email,
+        phone: form.phone,
+        marks: [
+          {
+            subject: form.subject,
+            marks: Number(form.marks),
+          },
+        ],
+      };
+
+      const response = await fetch(
+        "http://localhost:5000/api/students",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+          body: JSON.stringify(
+            payload
+          ),
+        }
+      );
+
+      const data =
+        await response.json();
 
       if (!response.ok) {
         return alert(data.message);
       }
 
-      alert("Student Added Successfully");
+      alert(
+        "Student Added Successfully"
+      );
 
       refresh();
       resetForm();
     } catch (error) {
-      console.error(error);
-      alert("Something went wrong");
+      console.log(error);
+      alert(
+        "Something went wrong"
+      );
     }
   };
 
   return (
-    <form onSubmit={submitHandler} className="bg-white p-6 rounded-xl shadow">
+    <form
+      onSubmit={submitHandler}
+      className="bg-white p-6 rounded-xl shadow"
+    >
       <div className="grid md:grid-cols-2 gap-4">
+
         <input
           type="text"
           placeholder="First Name"
@@ -132,7 +165,8 @@ export default function StudentForm({
           onChange={(e) =>
             setForm({
               ...form,
-              first_name: e.target.value,
+              first_name:
+                e.target.value,
             })
           }
         />
@@ -145,7 +179,8 @@ export default function StudentForm({
           onChange={(e) =>
             setForm({
               ...form,
-              last_name: e.target.value,
+              last_name:
+                e.target.value,
             })
           }
         />
@@ -158,7 +193,8 @@ export default function StudentForm({
           onChange={(e) =>
             setForm({
               ...form,
-              email: e.target.value,
+              email:
+                e.target.value,
             })
           }
         />
@@ -171,7 +207,8 @@ export default function StudentForm({
           onChange={(e) =>
             setForm({
               ...form,
-              phone: e.target.value,
+              phone:
+                e.target.value,
             })
           }
         />
@@ -184,7 +221,8 @@ export default function StudentForm({
           onChange={(e) =>
             setForm({
               ...form,
-              subject: e.target.value,
+              subject:
+                e.target.value,
             })
           }
         />
@@ -197,17 +235,21 @@ export default function StudentForm({
           onChange={(e) =>
             setForm({
               ...form,
-              marks: e.target.value,
+              marks:
+                e.target.value,
             })
           }
         />
+
       </div>
 
       <button
         type="submit"
         className="mt-4 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded"
       >
-        {editingStudent ? "Update Student" : "Add Student"}
+        {editingStudent
+          ? "Update Student"
+          : "Add Student"}
       </button>
     </form>
   );
